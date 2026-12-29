@@ -5,20 +5,27 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>تحدي المصطلحات الطبية</title>
 <style>
-body{font-family:sans-serif;background:#0f766e;color:#fff;text-align:center;padding:20px}
-.card{background:#fff;color:#111;border-radius:20px;padding:25px;max-width:500px;margin:auto}
-button{display:block;width:100%;padding:15px;margin:10px 0;font-size:18px;border:0;border-radius:12px;background:#ccfbf1}
-#term{font-size:34px;direction:ltr}
+*{box-sizing:border-box;font-family:sans-serif}
+body{margin:0;min-height:100vh;background:linear-gradient(160deg,#0f766e,#042f2e);color:#fff;padding:16px}
+.card{background:#fff;color:#111;border-radius:26px;padding:24px;max-width:520px;margin:18px auto;box-shadow:0 24px 50px #0007;text-align:center}
+.logo{font-size:70px}.card h1{font-size:31px;margin:8px 0;color:#0f766e}
+.btn{display:block;width:100%;padding:16px;margin:10px 0;font-size:19px;font-weight:bold;border:2px solid #99f6e4;border-radius:15px;background:#f0fdfa;color:#134e4a}
+.btn:disabled{opacity:.75}.start{background:#0f766e;color:#fff;border:0;font-size:22px}
+#term{font-size:42px;direction:ltr;margin:16px 0 2px;color:#0f766e}
+.bar{height:13px;background:#e5e7eb;border-radius:99px;overflow:hidden}
+#fill{height:100%;background:linear-gradient(90deg,#14b8a6,#f59e0b);transition:.3s}
+.top{display:flex;justify-content:space-between;font-weight:bold;margin:14px 0}
+#timer{color:#dc2626}#msg{font-size:20px;font-weight:bold;min-height:30px}
+.badge{display:inline-block;background:#ccfbf1;color:#115e59;padding:6px 14px;border-radius:99px;font-weight:bold}
 </style>
 </head>
 <body>
-<div class="card">
+<div class="card" id="box">
+<div class="logo">🩺</div>
+<span class="badge">المستوى الأول</span>
 <h1>تحدي المصطلحات الطبية</h1>
-<p>النقاط: <b id="score">0</b> | السؤال: <b id="num">1</b>/15</p>
-<h2 id="term"></h2>
-<p>شنو معنى المصطلح ده؟</p>
-<div id="opts"></div>
-<p id="msg"></p>
+<p>15 سؤال • كل سؤال 15 ثانية<br>جاوب بسرعة واجمع النجوم ⭐</p>
+<button class="btn start" onclick="start()">▶ ابدأ التحدي</button>
 </div>
 <script>
 const q=[
@@ -38,14 +45,24 @@ const q=[
 ["Vaccine","اللقاح",["الدواء","اللقاح","الحقنة","المحلول"]],
 ["Surgery","الجراحة",["الفحص","الجراحة","الأشعة","التحاليل"]]
 ];
-let i=0,s=0;
+let i=0,s=0,t=15,timer,lock=false;
+function beep(f){try{let a=new(window.AudioContext||webkitAudioContext)(),o=a.createOscillator();o.frequency.value=f;o.connect(a.destination);o.start();o.stop(a.currentTime+.15)}catch(e){}}
+function start(){i=0;s=0;show()}
 function show(){
- if(i>=q.length){document.querySelector('.card').innerHTML='<h1>انتهى التحدي 🎉</h1><h2>نقاطك: '+s+' من 15</h2><button onclick="location.reload()">العب تاني</button>';return}
- term.textContent=q[i][0];num.textContent=i+1;msg.textContent='';
- opts.innerHTML='';
- q[i][2].forEach(o=>{let b=document.createElement('button');b.textContent=o;b.onclick=()=>{if(o==q[i][1]){s++;score.textContent=s;msg.textContent='صح ✅'}else msg.textContent='غلط ❌ الصح: '+q[i][1];setTimeout(()=>{i++;show()},900)};opts.appendChild(b)});
+ if(i>=q.length){clearInterval(timer);box.innerHTML='<div class="logo">🏆</div><h1>انتهى التحدي</h1><h2>⭐ '+s+' من 15</h2><p>'+(s>=12?'ممتاز! جاهز للمستوى الجاي 🔥':s>=8?'كويس شديد، واصل 👏':'حاول تاني وحتتحسن 💪')+'</p><button class="btn start" onclick="start()">العب تاني</button>';return}
+ lock=false;t=15;
+ box.innerHTML='<div class="bar"><div id="fill" style="width:'+(i/q.length*100)+'%"></div></div><div class="top"><span>⭐ '+s+'</span><span>السؤال '+(i+1)+'/15</span><span id="timer">⏱ 15</span></div><span class="badge">شنو معنى المصطلح ده؟</span><div id="term">'+q[i][0]+'</div><div id="opts"></div><p id="msg"></p>';
+ [...q[i][2]].sort(()=>Math.random()-.5).forEach(o=>{let b=document.createElement('button');b.className='btn';b.textContent=o;b.onclick=()=>answer(o,b);opts.appendChild(b)});
+ clearInterval(timer);
+ timer=setInterval(()=>{t--;let e=document.getElementById('timer');if(e)e.textContent='⏱ '+t;if(t<=0)answer('',null)},1000);
 }
-show();
+function answer(o,b){
+ if(lock)return;lock=true;clearInterval(timer);
+ document.querySelectorAll('.btn').forEach(x=>{x.disabled=true;if(x.textContent==q[i][1]){x.style.background='#16a34a';x.style.color='#fff'}});
+ if(o==q[i][1]){s++;beep(880);msg.textContent='صح ✅ أحسنت';msg.style.color='green'}
+ else{if(b){b.style.background='#dc2626';b.style.color='#fff'}beep(220);msg.textContent='غلط ❌ الصح: '+q[i][1];msg.style.color='red'}
+ setTimeout(()=>{i++;show()},1100);
+}
 </script>
 </body>
 </html>
