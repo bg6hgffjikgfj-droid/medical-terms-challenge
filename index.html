@@ -3,7 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>تحدي 700 مصطلح طبي</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" href="icon.svg">
+<script>
+if ("serviceWorker" in navigator) {
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
+}
+</script>
+ <title>تحدي 700 مصطلح طبي</title>
 <style>
 *{box-sizing:border-box;font-family:sans-serif}
 body{margin:0;min-height:100vh;background:linear-gradient(160deg,#0f766e,#042f2e);padding:16px}
