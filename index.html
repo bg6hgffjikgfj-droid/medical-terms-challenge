@@ -107,8 +107,45 @@ function answer(o,b){
   msg.textContent='غلط ❌ الصح: '+q[i][1]+' • خسرت قلب 💔';msg.style.color='red';
  }
  save();setTimeout(()=>{i++;show()},1400);
-}
-home();
+}home();
 </script>
 </body>
+<button id="installBtn" style="display:none;position:fixed;bottom:16px;left:16px;z-index:9999;background:#f59e0b;color:#111;border:0;border-radius:999px;padding:12px 18px;font-weight:900;font-size:16px;box-shadow:0 4px 14px rgba(0,0,0,.35)">📲 ثبّت اللعبة</button>
+<div id="offlineBox" style="display:none;position:fixed;inset:0;z-index:10000;background:#042f2e;color:#fff;text-align:center;padding:40vh 20px 0;font-family:sans-serif">
+  <div style="font-size:52px">📶</div>
+  <h2>وصّل الإنترنت عشان تلعب</h2>
+  <p>اللعبة محتاجة اتصال عشان تشتغل</p>
+</div>
+<script>
+let deferredPrompt = null;
+const installBtn = document.getElementById("installBtn");
+const offlineBox = document.getElementById("offlineBox");
+const isStandalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+if (!isStandalone && isIOS) installBtn.style.display = "block";
+addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (!isStandalone) installBtn.style.display = "block";
+});
+installBtn.onclick = async () => {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    installBtn.style.display = "none";
+  } else if (isIOS) {
+    alert("اضغط زر المشاركة ⬆️ ثم اختر: إضافة إلى الشاشة الرئيسية");
+  } else {
+    alert("اضغط نقاط المتصفح ⋮ ثم اختر: تثبيت التطبيق");
+  }
+};
+addEventListener("appinstalled", () => installBtn.style.display = "none");
+function checkNet() {
+  offlineBox.style.display = navigator.onLine ? "none" : "block";
+}
+addEventListener("online", checkNet);
+addEventListener("offline", checkNet);
+checkNet();
+</script>
 </html>
