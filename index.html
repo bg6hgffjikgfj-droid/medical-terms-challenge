@@ -3,77 +3,90 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>تحدي المصطلحات الطبية</title>
+<title>تحدي 700 مصطلح طبي</title>
 <style>
 *{box-sizing:border-box;font-family:sans-serif}
-body{margin:0;min-height:100vh;background:linear-gradient(160deg,#0f766e,#042f2e);padding:16px;color:#fff}
-.card{background:#fff;color:#111;border-radius:26px;padding:24px;max-width:540px;margin:16px auto;box-shadow:0 24px 50px #0007;text-align:center;animation:up .4s}
-@keyframes up{from{opacity:0;transform:translateY(20px)}}
-.logo{font-size:68px}h1{color:#0f766e;margin:8px 0}
+body{margin:0;min-height:100vh;background:linear-gradient(160deg,#0f766e,#042f2e);padding:16px}
+.card{background:#fff;color:#111;border-radius:26px;padding:22px;max-width:540px;margin:14px auto;box-shadow:0 24px 50px #0007;text-align:center;animation:up .35s}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+.logo{font-size:62px}h1{color:#0f766e;margin:6px 0}h3{color:#115e59}
 .btn{display:block;width:100%;padding:15px;margin:9px 0;font-size:18px;font-weight:bold;border:2px solid #99f6e4;border-radius:15px;background:#f0fdfa;color:#134e4a}
-.start{background:#0f766e;color:#fff;border:0}
+.btn:disabled{opacity:.45}.start{background:#0f766e;color:#fff;border:0;font-size:21px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.grid .btn{margin:0}
-.sel{background:#f59e0b!important;color:#fff!important;border-color:#f59e0b}
-#term{font-size:40px;direction:ltr;color:#0f766e;margin:14px 0}
+#term{font-size:36px;direction:ltr;color:#0f766e;margin:12px 0;word-break:break-word}
 .bar{height:13px;background:#e5e7eb;border-radius:99px;overflow:hidden}
 #fill{height:100%;background:linear-gradient(90deg,#14b8a6,#f59e0b);transition:.3s}
-.top{display:flex;justify-content:space-between;font-weight:bold;margin:13px 0}
-#timer{color:#dc2626}#msg{font-weight:bold;font-size:19px;min-height:28px}
+.xpbar{height:10px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin:6px 0}
+#xpfill{height:100%;background:#8b5cf6;transition:.4s}
+.top{display:flex;justify-content:space-between;font-weight:bold;margin:12px 0;flex-wrap:wrap;gap:6px}
+#timer{color:#dc2626}#msg{font-weight:bold;font-size:19px;min-height:32px}
 .badge{display:inline-block;background:#ccfbf1;color:#115e59;padding:6px 14px;border-radius:99px;font-weight:bold}
+.wallet{display:flex;justify-content:space-around;background:#fffbeb;border:2px solid #fde68a;border-radius:16px;padding:10px;font-weight:bold;font-size:17px}
+.rain{position:fixed;top:-40px;font-size:34px;animation:fall 2.2s linear forwards;z-index:9}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
 </style>
 </head>
 <body>
 <div class="card" id="box"></div>
 <script>
-const DATA={
-"🫀 جسم الإنسان":[["Heart","القلب"],["Lung","الرئة"],["Kidney","الكلية"],["Liver","الكبد"],["Brain","الدماغ"],["Bone","العظم"],["Muscle","العضلة"],["Skin","الجلد"],["Blood","الدم"],["Eye","العين"],["Ear","الأذن"],["Stomach","المعدة"],["Nerve","العصب"],["Joint","المفصل"],["Vein","الوريد"]],
-"🤒 أمراض وأعراض":[["Fever","الحمى"],["Pain","الألم"],["Cough","السعال"],["Diabetes","السكري"],["Asthma","الربو"],["Headache","الصداع"],["Vomiting","القيء"],["Diarrhea","الإسهال"],["Dizziness","الدوخة"],["Infection","العدوى"],["Allergy","الحساسية"],["Wound","الجرح"],["Bleeding","النزيف"],["Swelling","التورم"],["Fatigue","الإرهاق"]],
-"💊 علاج وتمريض":[["Vaccine","اللقاح"],["Surgery","الجراحة"],["Injection","الحقنة"],["Tablet","الحبة"],["Dose","الجرعة"],["Patient","المريض"],["Nurse","الممرض"],["Doctor","الطبيب"],["Hospital","المستشفى"],["Emergency","الطوارئ"],["Bandage","الضمادة"],["Thermometer","ميزان الحرارة"],["Stethoscope","السماعة"],["Prescription","الروشتة"],["Treatment","العلاج"]]
-};
-let cat="🫀 جسم الإنسان",level=15,q=[],i=0,s=0,streak=0,t,timer,lock=false;
-let best=localStorage.getItem('best')||0;
+const ROOTS=[["Cardi","القلب"],["Hepat","الكبد"],["Nephr","الكلية"],["Gastr","المعدة"],["Dermat","الجلد"],["Neur","العصب"],["Ophthalm","العين"],["Ot","الأذن"],["Rhin","الأنف"],["Pneumon","الرئة"],["Hemat","الدم"],["Oste","العظم"],["Arthr","المفصل"],["My","العضلة"],["Encephal","الدماغ"],["Cyst","المثانة"],["Hyster","الرحم"],["Prostat","البروستاتا"],["Mamm","الثدي"],["Splen","الطحال"],["Pancreat","البنكرياس"],["Cholecyst","المرارة"],["Append","الزائدة"],["Tonsill","اللوزتين"],["Bronch","القصبات"]];
+const SUFFIX=[["itis","التهاب"],["algia","ألم"],["ectomy","استئصال"],["oscopy","تنظير"],["graphy","تصوير"],["pathy","اعتلال"],["megaly","تضخم"],["oma","ورم"],["plasty","تقويم"],["rrhagia","نزيف"],["sclerosis","تصلب"],["stenosis","تضيق"],["malacia","تلين"],["plegia","شلل"],["spasm","تشنج"],["lithiasis","حصوات"],["ptosis","تدلي"],["rrhaphy","خياطة"],["centesis","بزل"],["tripsy","تفتيت"]];
+const ORGANS=[];ROOTS.forEach(r=>SUFFIX.forEach(s=>ORGANS.push([r[0]+s[0],s[1]+" "+r[1]])));
+const DISEASES=("Malaria=الملاريا|Typhoid=التيفويد|Cholera=الكوليرا|Dengue=حمى الضنك|Yellow Fever=الحمى الصفراء|Tuberculosis=السل|Pneumonia=الالتهاب الرئوي|Influenza=الإنفلونزا|Measles=الحصبة|Mumps=النكاف|Rubella=الحصبة الألمانية|Chickenpox=جدري الماء|Hepatitis A=التهاب الكبد أ|Hepatitis B=التهاب الكبد ب|Hepatitis C=التهاب الكبد ج|HIV=فيروس نقص المناعة|AIDS=الإيدز|Syphilis=الزهري|Gonorrhea=السيلان|Tetanus=الكزاز|Rabies=داء الكلب|Meningitis=التهاب السحايا|Brucellosis=الحمى المالطية|Leishmaniasis=الليشمانيا|Schistosomiasis=البلهارسيا|"
++"Diabetes=السكري|Hypertension=ارتفاع ضغط الدم|Hypotension=انخفاض ضغط الدم|Asthma=الربو|COPD=الانسداد الرئوي المزمن|Heart Failure=فشل القلب|Heart Attack=النوبة القلبية|Stroke=السكتة الدماغية|Cancer=السرطان|Obesity=السمنة|Anemia=فقر الدم|Kidney Failure=الفشل الكلوي|Liver Cirrhosis=تليف الكبد|Arthritis=التهاب المفاصل|Osteoporosis=هشاشة العظام|Epilepsy=الصرع|Migraine=الصداع النصفي|Depression=الاكتئاب|Anxiety=القلق|Alzheimer=الزهايمر|Parkinson=الشلل الرعاش|Hypothyroidism=قصور الغدة الدرقية|Hyperthyroidism=فرط الغدة الدرقية|Gout=النقرس|Peptic Ulcer=قرحة المعدة|"
++"GERD=ارتجاع المريء|IBS=القولون العصبي|Constipation=الإمساك|Diarrhea=الإسهال|Vomiting=القيء|Nausea=الغثيان|Jaundice=اليرقان|Gallstones=حصوات المرارة|Kidney Stones=حصوات الكلى|UTI=التهاب المسالك البولية|Prostate Enlargement=تضخم البروستاتا|Hemorrhoids=البواسير|Hernia=الفتق|Appendicitis=التهاب الزائدة|Pancreatitis=التهاب البنكرياس|Colitis=التهاب القولون|Gastritis=التهاب المعدة|Sinusitis=التهاب الجيوب|Tonsillitis=التهاب اللوزتين|Bronchitis=التهاب القصبات|Pharyngitis=التهاب البلعوم|Laryngitis=التهاب الحنجرة|Otitis=التهاب الأذن|Conjunctivitis=التهاب الملتحمة|Dermatitis=التهاب الجلد|"
++"Eczema=الأكزيما|Psoriasis=الصدفية|Acne=حب الشباب|Vitiligo=البهاق|Scabies=الجرب|Ringworm=القوباء الحلقية|Alopecia=الثعلبة|Cellulitis=التهاب النسيج الخلوي|Abscess=الخراج|Wound=الجرح|Burn=الحرق|Fracture=الكسر|Sprain=الالتواء|Dislocation=الخلع|Back Pain=ألم الظهر|Sciatica=عرق النسا|Cataract=الماء الأبيض|Glaucoma=الماء الأزرق|Myopia=قصر النظر|Hyperopia=طول النظر|Deafness=الصمم|Blindness=العمى|Insomnia=الأرق|Schizophrenia=الفصام|Bipolar Disorder=الاضطراب ثنائي القطب|"
++"Autism=التوحد|ADHD=فرط الحركة وتشتت الانتباه|Dementia=الخرف|Paralysis=الشلل|Coma=الغيبوبة|Fever=الحمى|Cough=السعال|Headache=الصداع|Dizziness=الدوخة|Fatigue=الإرهاق|Weakness=الضعف|Weight Loss=فقدان الوزن|Appetite Loss=فقدان الشهية|Night Sweats=التعرق الليلي|Chest Pain=ألم الصدر|Shortness of Breath=ضيق التنفس|Palpitations=الخفقان|Edema=الوذمة|Bleeding=النزيف|Bruising=الكدمات|Rash=الطفح الجلدي|Itching=الحكة|Swelling=التورم|Hair Loss=تساقط الشعر|Toothache=ألم الأسنان|"
++"Gingivitis=التهاب اللثة|Caries=تسوس الأسنان|Halitosis=رائحة الفم|Stomatitis=التهاب الفم|Infertility=العقم|Miscarriage=الإجهاض|Ectopic Pregnancy=الحمل خارج الرحم|Preeclampsia=تسمم الحمل|Anemia in Pregnancy=أنيميا الحمل|Breast Cancer=سرطان الثدي|Cervical Cancer=سرطان عنق الرحم|Prostate Cancer=سرطان البروستاتا|Lung Cancer=سرطان الرئة|Colon Cancer=سرطان القولون|Leukemia=سرطان الدم|Lymphoma=سرطان الغدد اللمفاوية|Melanoma=سرطان الجلد|Thyroid Cancer=سرطان الغدة الدرقية|Benign Tumor=الورم الحميد|Malignant Tumor=الورم الخبيث|Sepsis=تعفن الدم|Shock=الصدمة|Dehydration=الجفاف|Malnutrition=سوء التغذية|Vitamin D Deficiency=نقص فيتامين د|"
++"Iron Deficiency=نقص الحديد|B12 Deficiency=نقص فيتامين ب12|Rickets=الكساح|Scurvy=الإسقربوط|Goiter=تضخم الغدة الدرقية|Acromegaly=ضخامة الأطراف|Cushing Syndrome=متلازمة كوشينغ|Addison Disease=مرض أديسون|Polycystic Ovary=تكيس المبايض|Endometriosis=بطانة الرحم المهاجرة|Fibroids=الألياف الرحمية|Varicose Veins=الدوالي|Deep Vein Thrombosis=جلطة الساق|Pulmonary Embolism=جلطة الرئة|Atherosclerosis=تصلب الشرايين|Angina=الذبحة الصدرية|Arrhythmia=اضطراب ضربات القلب|Atrial Fibrillation=الرجفان الأذيني|Bradycardia=بطء ضربات القلب|Tachycardia=تسارع ضربات القلب|Pericarditis=التهاب غشاء القلب|Endocarditis=التهاب بطانة القلب|Myocarditis=التهاب عضلة القلب|Valvular Disease=مرض صمامات القلب|Congenital Heart Disease=عيب القلب الخلقي|"
++"Pleurisy=التهاب غشاء الرئة|Pleural Effusion=انصباب بلوري|Pneumothorax=استرواح الصدر|Sleep Apnea=انقطاع النفس أثناء النوم|Allergy=الحساسية|Hay Fever=حمى القش|Food Poisoning=التسمم الغذائي|Snake Bite=لدغة الثعبان|Scorpion Sting=لدغة العقرب|Heat Stroke=ضربة الشمس|Hypothermia=انخفاض حرارة الجسم|Frostbite=عضة الصقيع|Drowning=الغرق|Electrocution=الصعق الكهربائي|Drug Overdose=جرعة زائدة|Alcoholism=إدمان الكحول|Smoking Addiction=إدمان التدخين|Down Syndrome=متلازمة داون|Sickle Cell=الأنيميا المنجلية|Thalassemia=الثلاسيميا|Hemophilia=الهيموفيليا|Cystic Fibrosis=التليف الكيسي|Muscular Dystrophy=ضمور العضلات|Lupus=الذئبة الحمراء|Rheumatoid Arthritis=الروماتويد"
+).split("|").map(x=>x.split("="));
+const ALL=[...ORGANS,...DISEASES];
+let stage=1,q=[],i=0,s=0,streak=0,hearts=3,t,timer,lock=false;
+let coins=+localStorage.getItem('coins')||0,xp=+localStorage.getItem('xp')||0,best=+localStorage.getItem('best')||0;
+let lvl=()=>Math.floor(xp/100)+1;
+function save(){localStorage.setItem('coins',coins);localStorage.setItem('xp',xp);localStorage.setItem('best',best)}
+function wallet(){return `<div class="wallet"><span>🪙 ${coins}</span><span>⭐ مستوى ${lvl()}</span><span>🏆 ${best}</span></div><div class="xpbar"><div id="xpfill" style="width:${xp%100}%"></div></div><small>${xp%100}/100 XP • مجموع المصطلحات: ${ALL.length}</small>`}
 function home(){
- box.innerHTML=`<div class="logo">🩺</div><h1>تحدي المصطلحات الطبية</h1>
- <p>🏆 أعلى نتيجة: <b>${best}</b></p><p><b>اختار القسم</b></p>
- <div class="grid">${Object.keys(DATA).map(c=>`<button class="btn ${c==cat?'sel':''}" onclick="cat='${c}';home()">${c}</button>`).join('')}</div>
- <p><b>اختار المستوى</b></p>
- <div class="grid">
- <button class="btn ${level==20?'sel':''}" onclick="level=20;home()">😊 مبتدئ<br>20 ثانية</button>
- <button class="btn ${level==15?'sel':''}" onclick="level=15;home()">🔥 متوسط<br>15 ثانية</button>
- <button class="btn ${level==10?'sel':''}" onclick="level=10;home()">💀 متقدم<br>10 ثواني</button>
- <button class="btn" onclick="daily()">📅 تحدي اليوم</button></div>
- <button class="btn start" onclick="start()">▶ ابدأ التحدي</button>`;
+ let a='',b='';
+ for(let n=1;n<=14;n++){
+  let need=(n-1)*200,open=xp>=need;
+  let btn=`<button class="btn" ${open?'':'disabled'} onclick="start(${n})">${open?'▶':'🔒'} المستوى ${n}<br><small>${(n-1)*50+1} - ${n*50}${open?'':' • يحتاج '+need+' XP'}</small></button>`;
+  if(n<=10)a+=btn;else b+=btn;
+ }
+ box.innerHTML=`<div class="logo">🩺</div><h1>تحدي الـ700 مصطلح</h1>${wallet()}<h3>🫀 الأعضاء والحالات (500)</h3><div class="grid">${a}</div><h3>🤒 الأمراض الشائعة (200)</h3><div class="grid">${b}</div><button class="btn start" onclick="start(11)">🤒 ابدأ الأمراض الشائعة</button>`;
 }
-function daily(){let d=new Date();cat=Object.keys(DATA)[d.getDate()%3];level=15;start()}
 function shuffle(a){return a.sort(()=>Math.random()-.5)}
-function start(){q=shuffle([...DATA[cat]]);i=0;s=0;streak=0;show()}
+function start(n){stage=n;q=shuffle([...ALL.slice((n-1)*50,n*50)]).slice(0,15);i=0;s=0;streak=0;hearts=3;show()}
 function beep(f){try{let a=new(window.AudioContext||webkitAudioContext)(),o=a.createOscillator();o.frequency.value=f;o.connect(a.destination);o.start();o.stop(a.currentTime+.15)}catch(e){}}
+function rain(){for(let k=0;k<24;k++){let e=document.createElement('div');e.className='rain';e.textContent=['🎉','⭐','🪙','🏆'][k%4];e.style.left=Math.random()*95+'vw';e.style.animationDelay=(Math.random()*.6)+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),3000)}}
 function show(){
- if(i>=q.length){
-  clearInterval(timer);if(s>best){best=s;localStorage.setItem('best',best)}
-  box.innerHTML=`<div class="logo">🏆</div><h1>انتهى التحدي</h1><h2>⭐ ${s} من ${q.length}</h2>
-  <p>${s>=12?'ممتاز! جاهز للمستوى الجاي 🔥':s>=8?'كويس شديد 👏':'حاول تاني 💪'}</p>
-  <button class="btn start" onclick="start()">العب تاني</button>
-  <button class="btn" onclick="home()">🏠 القائمة الرئيسية</button>
-  <a class="btn" style="text-decoration:none" target="_blank" href="https://wa.me/?text=${encodeURIComponent('جبت '+s+' من '+q.length+' في تحدي المصطلحات الطبية 🩺 '+location.href)}">📲 شارك نتيجتك واتساب</a>`;
+ if(hearts<=0||i>=q.length){
+  clearInterval(timer);
+  let bonus=(s>=12?50:s>=8?25:10)*stage;coins+=bonus;xp+=s*10;if(s>best)best=s;save();if(s>=8)rain();
+  box.innerHTML=`<div class="logo">${hearts<=0?'💔':'🏆'}</div><h1>${hearts<=0?'خلصت القلوب':'كملت المستوى '+stage}</h1><h2>⭐ ${s} من ${q.length}</h2><p>🎁 مكافأة النهاية: <b>+${bonus} 🪙</b></p>${wallet()}<button class="btn start" onclick="start(stage)">العب تاني</button>${stage<14?`<button class="btn" onclick="start(stage+1)">المستوى الجاي ▶</button>`:''}<button class="btn" onclick="home()">🏠 كل المستويات</button><a class="btn" style="text-decoration:none" target="_blank" href="https://wa.me/?text=${encodeURIComponent('وصلت المستوى '+stage+' وجبت '+s+' من 15 في تحدي الـ700 مصطلح طبي 🩺 '+location.href)}">📲 شارك نتيجتك واتساب</a>`;
   return;
  }
- lock=false;t=level;
- let wrong=shuffle(DATA[cat].filter(x=>x[1]!=q[i][1])).slice(0,3).map(x=>x[1]);
- let opts=shuffle([q[i][1],...wrong]);
- box.innerHTML=`<div class="bar"><div id="fill" style="width:${i/q.length*100}%"></div></div>
- <div class="top"><span>⭐ ${s}</span><span>🔥 ${streak}</span><span>${i+1}/${q.length}</span><span id="timer">⏱ ${t}</span></div>
- <span class="badge">${cat}</span><div id="term">${q[i][0]}</div><p>شنو معنى المصطلح ده؟</p>
- ${opts.map(o=>`<button class="btn" onclick="answer('${o}',this)">${o}</button>`).join('')}<p id="msg"></p>`;
+ lock=false;t=Math.max(8,21-stage);
+ let pool=ALL.slice((stage-1)*50,stage*50);
+ let opts=shuffle([q[i][1],...shuffle(pool.filter(x=>x[1]!=q[i][1])).slice(0,3).map(x=>x[1])]);
+ box.innerHTML=`${wallet()}<div class="bar"><div id="fill" style="width:${i/q.length*100}%"></div></div><div class="top"><span>⭐ ${s}</span><span>${'❤️'.repeat(hearts)}${'🖤'.repeat(3-hearts)}</span><span>🔥 ${streak}</span><span>${i+1}/${q.length}</span><span id="timer">⏱ ${t}</span></div><span class="badge">${stage<=10?'🫀 أعضاء':'🤒 أمراض شائعة'} • المستوى ${stage}/14</span><div id="term">${q[i][0]}</div><p>شنو معنى المصطلح ده؟</p>${opts.map(o=>`<button class="btn" onclick="answer('${o}',this)">${o}</button>`).join('')}<p id="msg"></p>`;
  clearInterval(timer);
  timer=setInterval(()=>{t--;let e=document.getElementById('timer');if(e)e.textContent='⏱ '+t;if(t<=0)answer('',null)},1000);
 }
 function answer(o,b){
  if(lock)return;lock=true;clearInterval(timer);
  document.querySelectorAll('.btn').forEach(x=>{x.disabled=true;if(x.textContent==q[i][1]){x.style.background='#16a34a';x.style.color='#fff'}});
- if(o==q[i][1]){s++;streak++;beep(880);msg.textContent='صح ✅'+(streak>=3?' سلسلة '+streak+' 🔥':'');msg.style.color='green'}
- else{streak=0;if(b){b.style.background='#dc2626';b.style.color='#fff'}beep(220);msg.textContent='غلط ❌ الصح: '+q[i][1];msg.style.color='red'}
- setTimeout(()=>{i++;show()},1100);
+ if(o==q[i][1]){
+  s++;streak++;let gain=(10+t+streak*2)*stage;
+  let chest=s%5==0?30*stage:0;coins+=gain+chest;xp+=10+streak*2;beep(880);beep(1320);
+  msg.innerHTML='صح ✅ +'+gain+' 🪙'+(streak>=3?' كومبو 🔥×'+streak:'')+(chest?'<br>🎁 صندوق كنز +'+chest+' 🪙':'');
+  msg.style.color='green';if(chest)rain();
+ }else{
+  streak=0;hearts--;if(b){b.style.background='#dc2626';b.style.color='#fff'}beep(220);
+  msg.textContent='غلط ❌ الصح: '+q[i][1]+' • خسرت قلب 💔';msg.style.color='red';
+ }
+ save();setTimeout(()=>{i++;show()},1400);
 }
 home();
 </script>
