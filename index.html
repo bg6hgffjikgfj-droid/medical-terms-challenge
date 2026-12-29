@@ -2,11 +2,50 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>تحدي المصطلحات الطبية</title>
+<style>
+body{font-family:sans-serif;background:#0f766e;color:#fff;text-align:center;padding:20px}
+.card{background:#fff;color:#111;border-radius:20px;padding:25px;max-width:500px;margin:auto}
+button{display:block;width:100%;padding:15px;margin:10px 0;font-size:18px;border:0;border-radius:12px;background:#ccfbf1}
+#term{font-size:34px;direction:ltr}
+</style>
 </head>
-<body style="font-family:sans-serif;text-align:center;padding:40px">
+<body>
+<div class="card">
 <h1>تحدي المصطلحات الطبية</h1>
-<p>تطبيق لطلاب الطب والتمريض والمختبرات والصيدلة لتعلم المصطلحات الطبية بالإنجليزي عن طريق التحديات والنقاط.</p>
+<p>النقاط: <b id="score">0</b> | السؤال: <b id="num">1</b>/15</p>
+<h2 id="term"></h2>
+<p>شنو معنى المصطلح ده؟</p>
+<div id="opts"></div>
+<p id="msg"></p>
+</div>
+<script>
+const q=[
+["Heart","القلب",["الكبد","القلب","الرئة","الكلية"]],
+["Blood Pressure","ضغط الدم",["سكر الدم","ضغط الدم","نبض القلب","حرارة الجسم"]],
+["Fever","الحمى",["السعال","الحمى","الألم","الدوخة"]],
+["Lung","الرئة",["المعدة","الرئة","الجلد","العظم"]],
+["Kidney","الكلية",["الكلية","القلب","الدماغ","الكبد"]],
+["Liver","الكبد",["الطحال","الكبد","البنكرياس","الأمعاء"]],
+["Brain","الدماغ",["العين","الدماغ","الأذن","الأنف"]],
+["Bone","العظم",["العضلة","العظم","الوريد","الشريان"]],
+["Muscle","العضلة",["العضلة","العصب","الجلد","المفصل"]],
+["Pain","الألم",["النوم","الألم","الجوع","العطش"]],
+["Cough","السعال",["العطس","السعال","القيء","الإسهال"]],
+["Diabetes","السكري",["الربو","السكري","الأنيميا","اليرقان"]],
+["Asthma","الربو",["الربو","السكري","الملاريا","التيفويد"]],
+["Vaccine","اللقاح",["الدواء","اللقاح","الحقنة","المحلول"]],
+["Surgery","الجراحة",["الفحص","الجراحة","الأشعة","التحاليل"]]
+];
+let i=0,s=0;
+function show(){
+ if(i>=q.length){document.querySelector('.card').innerHTML='<h1>انتهى التحدي 🎉</h1><h2>نقاطك: '+s+' من 15</h2><button onclick="location.reload()">العب تاني</button>';return}
+ term.textContent=q[i][0];num.textContent=i+1;msg.textContent='';
+ opts.innerHTML='';
+ q[i][2].forEach(o=>{let b=document.createElement('button');b.textContent=o;b.onclick=()=>{if(o==q[i][1]){s++;score.textContent=s;msg.textContent='صح ✅'}else msg.textContent='غلط ❌ الصح: '+q[i][1];setTimeout(()=>{i++;show()},900)};opts.appendChild(b)});
+}
+show();
+</script>
 </body>
 </html>
