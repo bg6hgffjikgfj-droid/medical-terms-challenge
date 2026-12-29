@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">تحدي الطب</string>
+    <string name="app_full_title">تحدي المصطلحات الطبية - عربي / إنجليزي</string>
+    <string name="app_subtitle">اختبر مهاراتك في المصطلحات الطبية لطلاب الطب والتمريض والصيدلة والمختبرات</string>
+    <string name="start_challenge">ابدأ التحدي</string>
+    <string name="browse_dictionary">قاموس المصطلحات (60)</string>
+    <string name="high_score_label">أعلى نتيجة</string>
+    <string name="screen_progress">الشاشة %1$d من %2$d</string>
+    <string name="score_label">النقاط: %1$d</string>
+    <string name="time_label">الوقت: %1$d ثانية</string>
+    <string name="hearts_label">القلوب</string>
+    <string name="next_screen">الشاشة الجاية</string>
+    <string name="finish_challenge">عرض النتيجة</string>
+    <string name="listen_pronunciation">اسمع النطق</string>
+    <string name="show_meaning">شوف المعنى</string>
+    <string name="hint_action">تلميح (-5)</string>
+    <string name="correct_feedback">صح! أحسنت يا دكتور 👨‍⚕️</string>
+    <string name="wrong_feedback">لا لا، ركز 😅</string>
+    <string name="time_up_feedback">انتهى الوقت! خسرت قلباً 💔</string>
+    <string name="win_title">أنت دكتور المستقبل! 🩺👑</string>
+    <string name="hearts_out_title">انتهت المحاولات! حاول مجدداً 🩺</string>
+    <string name="play_again">العب تاني</string>
+    <string name="share_whatsapp">شارك في واتساب</string>
+    <string name="back_home">الرئيسية</string>
+    <string name="rank_consultant">استشاري</string>
+    <string name="rank_gp">طبيب عام</string>
+    <string name="rank_student">طالب طب</string>
+</resources>
