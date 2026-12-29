@@ -6,63 +6,76 @@
 <title>تحدي المصطلحات الطبية</title>
 <style>
 *{box-sizing:border-box;font-family:sans-serif}
-body{margin:0;min-height:100vh;background:linear-gradient(160deg,#0f766e,#042f2e);color:#fff;padding:16px}
-.card{background:#fff;color:#111;border-radius:26px;padding:24px;max-width:520px;margin:18px auto;box-shadow:0 24px 50px #0007;text-align:center}
-.logo{font-size:70px}.card h1{font-size:31px;margin:8px 0;color:#0f766e}
-.btn{display:block;width:100%;padding:16px;margin:10px 0;font-size:19px;font-weight:bold;border:2px solid #99f6e4;border-radius:15px;background:#f0fdfa;color:#134e4a}
-.btn:disabled{opacity:.75}.start{background:#0f766e;color:#fff;border:0;font-size:22px}
-#term{font-size:42px;direction:ltr;margin:16px 0 2px;color:#0f766e}
+body{margin:0;min-height:100vh;background:linear-gradient(160deg,#0f766e,#042f2e);padding:16px;color:#fff}
+.card{background:#fff;color:#111;border-radius:26px;padding:24px;max-width:540px;margin:16px auto;box-shadow:0 24px 50px #0007;text-align:center;animation:up .4s}
+@keyframes up{from{opacity:0;transform:translateY(20px)}}
+.logo{font-size:68px}h1{color:#0f766e;margin:8px 0}
+.btn{display:block;width:100%;padding:15px;margin:9px 0;font-size:18px;font-weight:bold;border:2px solid #99f6e4;border-radius:15px;background:#f0fdfa;color:#134e4a}
+.start{background:#0f766e;color:#fff;border:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.grid .btn{margin:0}
+.sel{background:#f59e0b!important;color:#fff!important;border-color:#f59e0b}
+#term{font-size:40px;direction:ltr;color:#0f766e;margin:14px 0}
 .bar{height:13px;background:#e5e7eb;border-radius:99px;overflow:hidden}
 #fill{height:100%;background:linear-gradient(90deg,#14b8a6,#f59e0b);transition:.3s}
-.top{display:flex;justify-content:space-between;font-weight:bold;margin:14px 0}
-#timer{color:#dc2626}#msg{font-size:20px;font-weight:bold;min-height:30px}
+.top{display:flex;justify-content:space-between;font-weight:bold;margin:13px 0}
+#timer{color:#dc2626}#msg{font-weight:bold;font-size:19px;min-height:28px}
 .badge{display:inline-block;background:#ccfbf1;color:#115e59;padding:6px 14px;border-radius:99px;font-weight:bold}
 </style>
 </head>
 <body>
-<div class="card" id="box">
-<div class="logo">🩺</div>
-<span class="badge">المستوى الأول</span>
-<h1>تحدي المصطلحات الطبية</h1>
-<p>15 سؤال • كل سؤال 15 ثانية<br>جاوب بسرعة واجمع النجوم ⭐</p>
-<button class="btn start" onclick="start()">▶ ابدأ التحدي</button>
-</div>
+<div class="card" id="box"></div>
 <script>
-const q=[
-["Heart","القلب",["الكبد","القلب","الرئة","الكلية"]],
-["Blood Pressure","ضغط الدم",["سكر الدم","ضغط الدم","نبض القلب","حرارة الجسم"]],
-["Fever","الحمى",["السعال","الحمى","الألم","الدوخة"]],
-["Lung","الرئة",["المعدة","الرئة","الجلد","العظم"]],
-["Kidney","الكلية",["الكلية","القلب","الدماغ","الكبد"]],
-["Liver","الكبد",["الطحال","الكبد","البنكرياس","الأمعاء"]],
-["Brain","الدماغ",["العين","الدماغ","الأذن","الأنف"]],
-["Bone","العظم",["العضلة","العظم","الوريد","الشريان"]],
-["Muscle","العضلة",["العضلة","العصب","الجلد","المفصل"]],
-["Pain","الألم",["النوم","الألم","الجوع","العطش"]],
-["Cough","السعال",["العطس","السعال","القيء","الإسهال"]],
-["Diabetes","السكري",["الربو","السكري","الأنيميا","اليرقان"]],
-["Asthma","الربو",["الربو","السكري","الملاريا","التيفويد"]],
-["Vaccine","اللقاح",["الدواء","اللقاح","الحقنة","المحلول"]],
-["Surgery","الجراحة",["الفحص","الجراحة","الأشعة","التحاليل"]]
-];
-let i=0,s=0,t=15,timer,lock=false;
+const DATA={
+"🫀 جسم الإنسان":[["Heart","القلب"],["Lung","الرئة"],["Kidney","الكلية"],["Liver","الكبد"],["Brain","الدماغ"],["Bone","العظم"],["Muscle","العضلة"],["Skin","الجلد"],["Blood","الدم"],["Eye","العين"],["Ear","الأذن"],["Stomach","المعدة"],["Nerve","العصب"],["Joint","المفصل"],["Vein","الوريد"]],
+"🤒 أمراض وأعراض":[["Fever","الحمى"],["Pain","الألم"],["Cough","السعال"],["Diabetes","السكري"],["Asthma","الربو"],["Headache","الصداع"],["Vomiting","القيء"],["Diarrhea","الإسهال"],["Dizziness","الدوخة"],["Infection","العدوى"],["Allergy","الحساسية"],["Wound","الجرح"],["Bleeding","النزيف"],["Swelling","التورم"],["Fatigue","الإرهاق"]],
+"💊 علاج وتمريض":[["Vaccine","اللقاح"],["Surgery","الجراحة"],["Injection","الحقنة"],["Tablet","الحبة"],["Dose","الجرعة"],["Patient","المريض"],["Nurse","الممرض"],["Doctor","الطبيب"],["Hospital","المستشفى"],["Emergency","الطوارئ"],["Bandage","الضمادة"],["Thermometer","ميزان الحرارة"],["Stethoscope","السماعة"],["Prescription","الروشتة"],["Treatment","العلاج"]]
+};
+let cat="🫀 جسم الإنسان",level=15,q=[],i=0,s=0,streak=0,t,timer,lock=false;
+let best=localStorage.getItem('best')||0;
+function home(){
+ box.innerHTML=`<div class="logo">🩺</div><h1>تحدي المصطلحات الطبية</h1>
+ <p>🏆 أعلى نتيجة: <b>${best}</b></p><p><b>اختار القسم</b></p>
+ <div class="grid">${Object.keys(DATA).map(c=>`<button class="btn ${c==cat?'sel':''}" onclick="cat='${c}';home()">${c}</button>`).join('')}</div>
+ <p><b>اختار المستوى</b></p>
+ <div class="grid">
+ <button class="btn ${level==20?'sel':''}" onclick="level=20;home()">😊 مبتدئ<br>20 ثانية</button>
+ <button class="btn ${level==15?'sel':''}" onclick="level=15;home()">🔥 متوسط<br>15 ثانية</button>
+ <button class="btn ${level==10?'sel':''}" onclick="level=10;home()">💀 متقدم<br>10 ثواني</button>
+ <button class="btn" onclick="daily()">📅 تحدي اليوم</button></div>
+ <button class="btn start" onclick="start()">▶ ابدأ التحدي</button>`;
+}
+function daily(){let d=new Date();cat=Object.keys(DATA)[d.getDate()%3];level=15;start()}
+function shuffle(a){return a.sort(()=>Math.random()-.5)}
+function start(){q=shuffle([...DATA[cat]]);i=0;s=0;streak=0;show()}
 function beep(f){try{let a=new(window.AudioContext||webkitAudioContext)(),o=a.createOscillator();o.frequency.value=f;o.connect(a.destination);o.start();o.stop(a.currentTime+.15)}catch(e){}}
-function start(){i=0;s=0;show()}
 function show(){
- if(i>=q.length){clearInterval(timer);box.innerHTML='<div class="logo">🏆</div><h1>انتهى التحدي</h1><h2>⭐ '+s+' من 15</h2><p>'+(s>=12?'ممتاز! جاهز للمستوى الجاي 🔥':s>=8?'كويس شديد، واصل 👏':'حاول تاني وحتتحسن 💪')+'</p><button class="btn start" onclick="start()">العب تاني</button>';return}
- lock=false;t=15;
- box.innerHTML='<div class="bar"><div id="fill" style="width:'+(i/q.length*100)+'%"></div></div><div class="top"><span>⭐ '+s+'</span><span>السؤال '+(i+1)+'/15</span><span id="timer">⏱ 15</span></div><span class="badge">شنو معنى المصطلح ده؟</span><div id="term">'+q[i][0]+'</div><div id="opts"></div><p id="msg"></p>';
- [...q[i][2]].sort(()=>Math.random()-.5).forEach(o=>{let b=document.createElement('button');b.className='btn';b.textContent=o;b.onclick=()=>answer(o,b);opts.appendChild(b)});
+ if(i>=q.length){
+  clearInterval(timer);if(s>best){best=s;localStorage.setItem('best',best)}
+  box.innerHTML=`<div class="logo">🏆</div><h1>انتهى التحدي</h1><h2>⭐ ${s} من ${q.length}</h2>
+  <p>${s>=12?'ممتاز! جاهز للمستوى الجاي 🔥':s>=8?'كويس شديد 👏':'حاول تاني 💪'}</p>
+  <button class="btn start" onclick="start()">العب تاني</button>
+  <button class="btn" onclick="home()">🏠 القائمة الرئيسية</button>
+  <a class="btn" style="text-decoration:none" target="_blank" href="https://wa.me/?text=${encodeURIComponent('جبت '+s+' من '+q.length+' في تحدي المصطلحات الطبية 🩺 '+location.href)}">📲 شارك نتيجتك واتساب</a>`;
+  return;
+ }
+ lock=false;t=level;
+ let wrong=shuffle(DATA[cat].filter(x=>x[1]!=q[i][1])).slice(0,3).map(x=>x[1]);
+ let opts=shuffle([q[i][1],...wrong]);
+ box.innerHTML=`<div class="bar"><div id="fill" style="width:${i/q.length*100}%"></div></div>
+ <div class="top"><span>⭐ ${s}</span><span>🔥 ${streak}</span><span>${i+1}/${q.length}</span><span id="timer">⏱ ${t}</span></div>
+ <span class="badge">${cat}</span><div id="term">${q[i][0]}</div><p>شنو معنى المصطلح ده؟</p>
+ ${opts.map(o=>`<button class="btn" onclick="answer('${o}',this)">${o}</button>`).join('')}<p id="msg"></p>`;
  clearInterval(timer);
  timer=setInterval(()=>{t--;let e=document.getElementById('timer');if(e)e.textContent='⏱ '+t;if(t<=0)answer('',null)},1000);
 }
 function answer(o,b){
  if(lock)return;lock=true;clearInterval(timer);
  document.querySelectorAll('.btn').forEach(x=>{x.disabled=true;if(x.textContent==q[i][1]){x.style.background='#16a34a';x.style.color='#fff'}});
- if(o==q[i][1]){s++;beep(880);msg.textContent='صح ✅ أحسنت';msg.style.color='green'}
- else{if(b){b.style.background='#dc2626';b.style.color='#fff'}beep(220);msg.textContent='غلط ❌ الصح: '+q[i][1];msg.style.color='red'}
+ if(o==q[i][1]){s++;streak++;beep(880);msg.textContent='صح ✅'+(streak>=3?' سلسلة '+streak+' 🔥':'');msg.style.color='green'}
+ else{streak=0;if(b){b.style.background='#dc2626';b.style.color='#fff'}beep(220);msg.textContent='غلط ❌ الصح: '+q[i][1];msg.style.color='red'}
  setTimeout(()=>{i++;show()},1100);
 }
+home();
 </script>
 </body>
 </html>
