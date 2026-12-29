@@ -122,7 +122,7 @@ const installBtn = document.getElementById("installBtn");
 const offlineBox = document.getElementById("offlineBox");
 const isStandalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-if (!isStandalone && isIOS) installBtn.style.display = "block";
+if (!isStandalone ) installBtn.style.display = "block";
 addEventListener("beforeinstallprompt", e => {
   e.preventDefault();
   deferredPrompt = e;
